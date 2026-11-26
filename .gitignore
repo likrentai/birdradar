@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+figures/
+data/clean/profiles.csv.gz
+data/clean/profiles_bird.csv.gz
+data/clean/weather_hourly.csv
+docs/mockup.html
+_github_upload/
