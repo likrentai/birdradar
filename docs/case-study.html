@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Into the dark on a north wind: one night of songbird migration over Europe</title>
+<meta name="description" content="A case study of one autumn night of songbird migration over Europe, seen by 67 weather radars: when the birds take off, where they arrive, and how much the wind decides, with an animated map of 17 to 18 October 2026 and thirteen Python notebooks.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Fonts are stored next to this page (docs/fonts), both under the SIL Open Font License. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --ink: #262a22;        /* body text */
+  --muted: #5d6157;      /* captions and notes */
+  --trail: #e8c9a3;      /* the dotted trail in the margin: pale amber */
+  --head: #3d5220;       /* headings: moss */
+  --bird: #b45f06;       /* birds, as on the charts */
+  --wind: #3f78ad;       /* wind */
+  --paper: #ffffff;
+  --rule: #e9ebe4;
+  --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.6; }
+a { color: var(--head); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--wind); outline-offset: 2px; border-radius: 2px; }
+b { font-weight: 600; }
+
+/* ---------- Opening ---------- */
+.opening { max-width: 1080px; margin: 0 auto; padding: 56px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 44px; align-items: start; }
+.opening h1 { font-family: var(--sans); font-weight: 700; font-size: 3.0rem; line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 18px; color: var(--head); }
+.answer { font-family: var(--sans); font-weight: 600; font-size: 1.4rem; line-height: 1.3; color: var(--ink); margin: 0 0 14px; max-width: 30em; }
+.standfirst { font-size: 1.2rem; line-height: 1.5; margin: 0 0 22px; max-width: 34em; }
+.byline { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--muted); margin: 0 0 14px; }
+.links { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; }
+.links li { margin: 6px 0; }
+.lead { margin: 0; }
+.lead img { display: block; width: 100%; height: auto; border-radius: 3px; }
+figcaption { font-size: 0.88rem; line-height: 1.45; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+/* ---------- The margin: a faint dotted trail with an amber comet at each heading, like the birds on the map ---------- */
+.line { max-width: 1080px; margin: 0 auto; padding: 8px 24px 64px; }
+.line-inner { position: relative; padding-left: 64px; max-width: 820px; margin-left: -64px; }   /* the trail sits in the margin, so text lines up with the title */
+.line-inner::before { content: ""; position: absolute; left: 15px; top: 18px; bottom: 30px; width: 4px; background-image: radial-gradient(circle, var(--trail) 1.4px, transparent 1.7px); background-size: 4px 9px; background-repeat: repeat-y; }
+section { position: relative; margin-top: 48px; }
+h2 { font-family: var(--sans); font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: var(--head); margin: 0 0 12px; position: relative; }
+h3 { font-family: var(--sans); font-weight: 600; font-size: 1.2rem; line-height: 1.3; margin: 34px 0 6px; position: relative; color: var(--ink); }
+/* comet: a dot with a short fading tail towards the upper right, as the birds fly south west on the map */
+h2::before { content: ""; position: absolute; left: -64px; top: -5px; width: 48px; height: 32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='43' y1='2' x2='17' y2='23' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23b45f06' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23b45f06'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M43 2 L17 23' stroke='url(%23g)' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='23' r='8' fill='%23b45f06' fill-opacity='0.18'/%3E%3Ccircle cx='17' cy='23' r='5' fill='%23b45f06'/%3E%3C/svg%3E") no-repeat; }
+h3::before { content: ""; position: absolute; left: -64px; top: -4px; width: 40px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='33' y1='3' x2='17' y2='17' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23b45f06' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23b45f06'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M33 3 L17 17' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='17' r='3.6' fill='%23b45f06'/%3E%3C/svg%3E") no-repeat; }
+p { margin: 0 0 14px; max-width: 40em; }
+.figure-line { font-family: var(--sans); margin: 4px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.figure-line b { font-weight: 700; font-size: 2.1rem; line-height: 1; color: var(--head); }
+.figure-line span { font-weight: 600; font-size: 0.95rem; color: var(--muted); max-width: 36em; }
+ul.plain { margin: 0 0 14px; padding-left: 1.1em; max-width: 40em; }
+ul.plain li { margin: 6px 0; }
+.wide { margin: 18px 0 8px; }
+.wide img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.wide.chart img { border: 1px solid var(--rule); border-radius: 0; }
+.wide.chart { max-width: 760px; }
+table { border-collapse: collapse; font-family: var(--sans); font-size: 0.92rem; margin: 8px 0 16px; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.terminus { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1240px) {
+  .line-inner { margin-left: 0; }   /* not enough room to hang the trail in the margin */
+}
+@media (max-width: 900px) {
+  .opening { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
+  .opening h1 { font-size: 2.4rem; }
+  .lead { max-width: 560px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 18px; }
+  .opening, .line { padding-left: 16px; padding-right: 16px; }
+  .opening h1 { font-size: 2.05rem; }
+  .answer { font-size: 1.22rem; }
+  .line-inner { padding-left: 38px; }
+  .line-inner::before { left: 7px; }
+  h2::before { left: -46px; }
+  h3::before { left: -46px; }
+  table { font-size: 0.85rem; }
+  th, td { padding-right: 10px; }
+}
+
+/* ---------- PDF and printing ---------- */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@media print {
+  body { font-size: 10pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: var(--ink); text-decoration: none; }
+  .opening { grid-template-columns: minmax(0, 1fr) 78mm; gap: 7mm; padding: 0 0 4mm; max-width: none; }
+  .opening h1 { font-size: 24pt; }
+  .answer { font-size: 12.5pt; }
+  .standfirst { font-size: 11pt; }
+  .web-link { display: none; }
+  .line { padding: 0; max-width: none; }
+  .line-inner { max-width: none; margin-left: 0; padding-left: 9mm; }
+  .line-inner::before { left: 2.2mm; }
+  section { margin-top: 4mm; }
+  p, ul.plain li { orphans: 3; widows: 3; }
+  h2 { font-size: 15pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin-top: 4mm; break-after: avoid; }
+  /* plain dots on the line in print */
+  h2::before { background: var(--bird); width: 9px; height: 9px; border-radius: 50%; left: -7.6mm; top: 0.45em; }
+  h3::before { background: var(--bird); width: 6px; height: 6px; border-radius: 50%; left: -7.2mm; top: 0.5em; }
+  .figure-line b { font-size: 17pt; }
+  .wide { break-inside: avoid; }
+  .wide img { max-height: 64mm; width: auto; max-width: 100%; }
+  .wide.tall img { max-height: 108mm; }
+  .wide.pages img { max-height: 68mm; }
+  tr:first-child { break-after: avoid; }
+  table { break-inside: avoid; font-size: 8.4pt; margin: 1mm 0 3mm; }
+  table.list { break-inside: auto; }
+  tr { break-inside: avoid; }
+  .figure-line { break-inside: avoid; break-after: avoid; }
+  .table-wrap { overflow: visible; }   /* a scrolling box cannot be split across pages */
+  th, td { padding: 1mm 4mm 1mm 0; }
+  .terminus { margin-top: 4mm; padding-top: 2mm; font-size: 8.5pt; }
+  .links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+
+<header class="opening">
+  <div>
+    <h1>Into the dark on a north wind</h1>
+    <p class="answer">On the night of 17 October 2026, songbirds left Scandinavia about 15 minutes after dusk, in a wave that moved west with the sunset, and rode a cold northerly wind to the coasts of the Low Countries and south west France.</p>
+    <p class="standfirst">Every autumn night, millions of small birds migrate over Europe in the dark, and weather radars record them as a by-product of watching the rain. Using six weeks of radar data from 67 stations, I picked out the biggest night of the season and asked: when do the birds take off, where do they arrive, and how much does the wind decide whether they fly at all?</p>
+    <p class="byline">Lik Ren Tai, November 2026</p>
+    <ul class="links">
+      <li><a href="https://likrentai.github.io/birdradar/">Open the animated map of the night (also on phones)</a></li>
+      <li><a href="https://github.com/likrentai/birdradar">Code, notebooks and data notes on GitHub</a></li>
+      <li class="web-link"><a href="case-study.pdf">Download this case study as a PDF</a></li>
+    </ul>
+  </div>
+  <figure class="lead">
+    <img src="images/cs_lead.jpg" width="1560" height="940" alt="Dark map of northern Europe at 19:00 UTC on 17 October 2026 with city lights; thousands of glowing amber particles with short trails fill southern Norway, Sweden and the Kattegat and stream south west, a bright patch sits on the Dutch coast, faint dashed wind lines curve around a low pressure system west of Scotland, and small rings mark the radar sites">
+    <figcaption>19:00 UTC on 17 October 2026, two hours after dusk over Sweden. Each glowing trail is a stream of birds, its brightness the number of birds measured by the nearest radars compared with their usual autumn night; the dashed lines are the wind at about 750 m. Birds are drawn only within about 200 km of a radar with data.</figcaption>
+  </figure>
+</header>
+
+<main class="line">
+<div class="line-inner">
+
+<section>
+  <h2>The question</h2>
+  <p>Most songbirds that migrate do it at night: they rest and feed by day and fly in the dark, when the air is calm and cool and predators are fewer. On a big autumn night an estimated 188 million birds can be on the move over Europe at once, almost all of them unseen. Weather radars see them. The same pulses that measure rain bounce off birds, and the European radar network's bird data are now processed and published openly as profiles of how many targets fly at each height, how fast and in which direction, every 5 or 15 minutes.</p>
+  <p>I wanted to turn those numbers into something a reader can watch: one night, from dusk to dawn, with the birds as moving light. Before drawing anything I checked what the data could support. Which night was the biggest, and was it big everywhere? Do the birds really leave at dusk, so that a wave of take offs follows the sunset west? Do they arrive somewhere else hours later? And how much of the season's migration happens on nights with a tailwind?</p>
+</section>
+
+<section>
+  <h2>The data</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>What</th><th>Source</th><th>Period</th></tr>
+    <tr><td>Bird profiles from weather radars: density, speed and direction of flying targets at 200 m steps up to 5 km, every 5 or 15 minutes</td><td>Aloft data repository (aloftdata.eu), processed from EUMETNET/OPERA weather radar data with vol2bird; Desmet et al. (2025)</td><td>26 Sep to 7 Nov 2026 (5,801 daily files, 150 radars; 67 used)</td></tr>
+    <tr><td>Wind at about 750 m and 1,500 m (925 and 850 hPa), rain, cloud and temperature at each radar and on a 1 degree grid</td><td>Open-Meteo historical forecast API, ECMWF IFS model</td><td>Same period, hourly</td></tr>
+    <tr><td>Offshore wind farms</td><td>EMODnet Human Activities, wind farm polygons</td><td>2026 layer</td></tr>
+    <tr><td>Land, coastlines and city lights (map background)</td><td>Natural Earth 1:50 million; NASA Black Marble 2016</td><td></td></tr>
+  </table></div>
+  <p>A weather radar cannot tell species apart, or even birds from insects with certainty. The densities assume a target the size of a small songbird, so <b>"birds" here means songbird equivalents</b>. To leave out insects, which drift with the wind, I kept only targets that fly at least 5 m/s faster than the wind (their own airspeed, worked out by subtracting the model wind from the radar's ground speed); songbirds fly at about 8 to 12 m/s of their own. Radars count on different scales, so each radar is compared with <b>its own typical night</b>, the median of its counted nights this season: "4.8x typical" means almost five times that radar's usual autumn night.</p>
+  <p>Of the 150 radars with files, 65 had almost no usable bird data in the 2026 processing (nearly all of France and Germany, Switzerland, Slovakia and Hungary among them), seven mostly saw insect-like targets, and Iceland and three island radars lie outside the map. That leaves <b>67 radars</b>, from Spain to northern Finland, for every number in this case study.</p>
+</section>
+
+<section>
+  <h2>One page, thirteen notebooks</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Part</th><th>What it answers</th></tr>
+    <tr><td>Animated map</td><td>The night of 17 to 18 October from 13:00 to 07:45 UTC: birds as glowing particles with trails of their recent flight, the dusk edge sweeping west, the model wind as sliding dashes, offshore wind farms that light up when a stream passes, and city lights as context.</td></tr>
+    <tr><td>Chapters and views</td><td>"Departures at dusk" over Scandinavia, "Arrivals at the coasts" over the Low Countries and France, "Zoom out" for the whole network; "Radars only" shows the measurements without blending, and "Typical night" puts every radar at its usual level for comparison.</td></tr>
+    <tr><td>Chart under the map</td><td>The share of radars with at least twice their typical night, every 15 minutes; click it to jump to that time.</td></tr>
+    <tr><td>Notebooks (Python)</td><td>00a to 00d download the profiles in parts that can be stopped and restarted; 01 and 02 rank the nights and time the take offs; 03 and 03b add the weather and the map layers; 04 removes insect-like targets; 05 and 06 build the background and the page data; 07 checks the dusk wave, the dawn and the far north; 08 makes the charts below.</td></tr>
+  </table></div>
+  <figure class="wide pages">
+    <img src="images/cs_page.jpg" width="1600" height="829" alt="Three parts of the page. Left: the map at 17:45 UTC over Scandinavia, with a pale dusk band over the North Sea and amber trails over southern Sweden and Norway. Right: the map at 20:45 UTC over western Europe, with a bright glow on the Dutch and Belgian coast. Below: an area chart of the share of radars at twice their typical night, rising from about 5% at 15:00 to 51% at 19:00 and staying near 40% through the night until a drop after 06:00">
+    <figcaption>Left: departures at dusk, 17:45 UTC. Right: arrivals at the coasts, 20:45 UTC. Below: the chart under the map, here at 19:00 UTC.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>What the data shows</h2>
+
+  <h3>Two big nights in six weeks, and 17 October was the widest</h3>
+  <div class="figure-line"><b>4.8x</b><span>the typical radar on 17 October, compared with its own usual autumn night; 63% of radars had at least three times their usual night</span></div>
+  <p>Across 41 counted nights from late September to early November, two stand out. On <b>6 October</b> the typical radar saw 6.5 times its usual night, but the migration ran down an eastern route: Estonia 69 times, Sweden 31, Finland 12, with the birds heading south south east. Eleven days later, on <b>17 October</b>, the typical radar saw 4.8 times its usual night and 63% of radars had at least three times; it was the single biggest night of the season at seven radars, against three for 6 October. This time the movement ran along the western route, from Sweden (46 times) and Norway (6) over Denmark (6) and the Netherlands and Belgium (8 to 10) to Mont-de-Marsan in south west France (56). The weather fits the textbook case: a low over the northern North Sea sent a cold northerly airstream of 10 to 12 m/s down the North Sea towards France, and it was 3 to 8 degrees colder than the night before. After 19 October the whole network went quiet: from 20 to 24 October the typical radar saw a quarter to a half of its usual night.</p>
+  <figure class="wide chart tall">
+    <img src="images/cs_f1_season.png" width="1600" height="1660" alt="Heat map of 67 radars by 43 nights, 26 September to 7 November 2026, with radars grouped by region from Romania, Finland and the Baltics at the top to Spain and Portugal at the bottom; darker amber means more birds than that radar's typical night. Above it, a bar strip of the median radar each night peaks at 6.5x on 6 October and 4.8x on 17 October; the 6 October column is dark in Finland, the Baltics and Sweden, the 17 October column dark from Sweden and Norway down to the Netherlands, Belgium and France; late October is pale almost everywhere">
+    <figcaption>Every radar on every night, as a multiple of that radar's typical night (bird-like targets only). Regions are listed from east to west; grey cells had too little data to count.</figcaption>
+  </figure>
+
+  <h3>The birds take off behind the sunset</h3>
+  <div class="figure-line"><b>4.7 min</b><span>later take off for every degree further west, at 27 radars where the birds left at dusk; dusk itself moves 4.6 minutes per degree</span></div>
+  <p>Of the 41 radars with a big night on 17 October (at least twice their typical night) and a clear take off, 27 saw the birds rise within an hour of dusk, which here means the sun 6 degrees below the horizon. Their take off times follow the dusk times closely (correlation 0.91): the first at Kesälahti in eastern Finland at 15:30 UTC, the last at Den Helder on the Dutch coast at 17:45, and the typical radar <b>15 minutes after dusk</b>. The wave of departures moves west with the sunset at the same speed. This matches what radar studies have long described: night migrants leave in the first hour of darkness, all at once, wherever they are.</p>
+  <figure class="wide chart">
+    <img src="images/cs_f2_dusk.png" width="1600" height="1080" alt="Scatter chart of time against the longitude of 41 radars on 17 October 2026, east on the left: filled amber dots for 27 radars where birds took off at dusk rise from 15:30 UTC at 30 E (Kesälahti, 0 minutes after dusk) to 17:45 at 5 E (Den Helder, 25 minutes after dusk) along a dashed line, each just above a grey bar marking dusk; open dots for 14 radars with arrivals later sit higher, up to 21:30, with Mont-de-Marsan near 0 degrees at about 20:30, 165 minutes after dusk">
+    <figcaption>Dusk (grey bars) and take off (dots) at each radar with a big night. Filled dots: take off within an hour of dusk; open dots: birds arriving later from elsewhere.</figcaption>
+  </figure>
+
+  <h3>The wind decides which nights the birds fly</h3>
+  <div class="figure-line"><b>5%</b><span>of the season's birds flew on headwind nights, although those were 22% of all radar nights</span></div>
+  <p>For each radar and night I took the model wind at about 750 m, the height where most of the birds flew, and measured it along that radar's usual flight direction. Nights with a tailwind of more than 3 m/s were 22% of all radar nights but carried <b>41% of the birds</b>. Nights with a headwind of the same strength were just as common, 22%, yet carried only <b>5%</b>. Light or side winds (28% of nights, 42% of birds) are in between, and rain (27% of nights) held the birds down to 12%. Moving the threshold from 3 m/s to anywhere between 4 and 6 m/s, in a test on all 72 radars before the map was cut, keeps the headwind share between 5% and 7%. The birds wait for the wind, and when it turns, they go together, which is why the season is a few big nights rather than a steady flow.</p>
+  <figure class="wide chart">
+    <img src="images/cs_f3_wind.png" width="1600" height="840" alt="Paired bar chart by wind class: tailwind 22% of nights and 41% of birds; light or side wind 28% of nights and 42% of birds; headwind 22% of nights and 5% of birds; rain 27% of nights and 12% of birds">
+    <figcaption>Share of all 2,637 radar nights (grey) and of all birds that passed (amber), by the wind at about 750 m. 26 September to 7 November 2026.</figcaption>
+  </figure>
+
+  <h3>Arrivals hours later, far from where the birds took off</h3>
+  <div class="figure-line"><b>165 min</b><span>after dusk, birds arrived over Mont-de-Marsan in south west France, at 56 times its typical night</span></div>
+  <p>At 14 of the 41 radars with a big night, the birds did not rise at dusk but appeared 65 to 295 minutes later. These are birds that took off somewhere else and were already flying when they reached the radar. Some are close to the departure area (Harku in Estonia, 65 minutes after dusk; Karlskrona in Sweden, 120), others on the coasts where the stream from Scandinavia makes landfall: Jabbeke on the Belgian coast at 155 minutes, and at the far end of the route, Mont-de-Marsan, 165 minutes after dusk and 56 times its usual night. Croatia and Slovenia had their own stream at the same time, heading down the Adriatic.</p>
+  <p>On the map the Mont-de-Marsan group looks small next to the Dutch coast. It is the only working radar in south west France, birds are drawn only near radars, and the brightness is capped so that one radar cannot dazzle the rest; the picture shows where the birds arrived, the number shows how many.</p>
+  <figure class="wide pages">
+    <img src="images/cs_f4_arrivals.jpg" width="1560" height="940" alt="Map of western Europe at 21:30 UTC on 17 October 2026: a bright glow and many trails over the Netherlands and Belgium heading south west into northern France, a small group of trails over the Landes near Mont-de-Marsan in the south west corner of France, and a separate stream of short trails over Slovenia, Croatia and the northern Adriatic; most of France and Germany is dark because those radars had no usable data">
+    <figcaption>21:30 UTC: the stream from the north reaching the Low Countries and northern France, the far end of the route near Mont-de-Marsan, and a separate stream over the Adriatic. Most of France and Germany is dark because their radars had no usable data in 2026, not because no birds flew.</figcaption>
+  </figure>
+
+  <p><b>Before sunrise, a smaller burst.</b> After midnight the skies quieten: by 03:00 UTC the typical radar sees only a third of its usual night. Then, in the last hour before sunrise, the numbers climb again, to one and a half times a usual night at 05:00 UTC, mostly over Finland, Sweden and Croatia. Radar studies elsewhere describe birds flying at first light: night migrants still in the air climbing and turning towards land, others setting off on short "morning flights", and daytime migrants such as finches starting out. This data cannot tell which of these it was.</p>
+</section>
+
+<section>
+  <h2>Problems in the data, and how they were handled</h2>
+  <ul class="plain">
+    <li><b>Radars that see nothing.</b> 65 of 150 radars, including almost all of France and Germany, had gaps nearly all the time in the 2026 processing. They were left out, and the map fades the birds to nothing more than about 200 km from a radar with data, rather than inventing birds in the gap. The model wind runs across the gap, which keeps it honest: the wind is known there, the birds are not.</li>
+    <li><b>Insects.</b> Over Finland, Denmark, Estonia and Czechia many targets moved at almost exactly the speed and direction of the wind. A test on each profile's own airspeed (at least 5 m/s) kept 60% of the night flow as bird-like and dropped seven radars that mostly saw insect-like targets. The test is rough: large fast insects pass and slow birds are removed. It changed the story in places: six radars, Harku among them, moved from "take off at dusk" to "arrivals later" once insects, which rise at dusk, were removed.</li>
+    <li><b>The same scan counted three times.</b> Many radars store three scans under one 15-minute time stamp; summing them tripled the counts. They are averaged.</li>
+    <li><b>Wind from a model.</b> The wind comes from the ECMWF forecast model on a regular grid, not from the radars. In the far north the tracks run east and south east with a strong westerly wind; whether the birds were pushed off a south westerly course or simply carried by a wind the model gets wrong at their height, the data cannot tell. Some birds from northern Finland do migrate south east, so some of these tracks may be genuine.</li>
+    <li><b>Scan times and dusk.</b> Eighteen radars scan 5 to 8 minutes after each quarter hour. The take off times use the true scan times; the map uses the quarter hour, so its dusk line can be up to 8 minutes off at those radars.</li>
+    <li><b>Radars outside the map.</b> Iceland's two radars recorded a big night on 17 October, but their targets flew north north east, not like autumn migrants heading for the continent; they and three Portuguese island radars are outside the map and left out of every number.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <p>This is one season and, mainly, one night, seen by 67 radars that cover the north and west of Europe well and the centre hardly at all. The radars count targets of a songbird's size; they cannot name a single species, and a large bird or a flock counts as several songbird equivalents. "Typical night" is the median of one season's counted nights at each radar, so it is a fair yardstick within this season, not across years. The tailwind finding is a pattern across 2,637 radar nights, not a model of the birds' decisions, and nights with tailwinds also tend to be clear and cold behind a front. City lights on the map are context only; the radars cannot measure how lights affect the birds.</p>
+</section>
+
+<section>
+  <h2>Where this could be useful</h2>
+  <ul class="plain">
+    <li><b>Wind energy operators and grid planners:</b> most migration falls on a few nights that can be forecast from the wind. A 2026 study on Western Europe found that stopping turbines at the riskiest times could avoid half of the potential collisions for about 1.2% of the energy, and 90% for 7.6% (Bauer et al. 2026); the Netherlands already uses radar-based migration forecasts to pause offshore turbines on big nights.</li>
+    <li><b>Cities and lighting managers:</b> switching off decorative lights on the few peak nights matters because birds are drawn to bright lights at night; at the Tribute in Light in New York, bird densities near the beams rose to over 20 times the baseline and fell within minutes when the lights were switched off (Van Doren et al. 2017).</li>
+    <li><b>Airports and air forces:</b> bird strike risk at night follows the same pattern, and military aviation in the Netherlands and Belgium already uses weather radar to warn of heavy migration.</li>
+  </ul>
+  <p>The approach transfers to any region with open weather radar data, for example the United States, where the same kind of profiles drive the BirdCast migration forecasts.</p>
+</section>
+
+<section>
+  <h2>About</h2>
+  <p>Lik Ren Tai applies data science in two fields: environmental science and railway systems. This project was built with Python (pandas, NumPy, matplotlib, Pillow, fontTools) and plain HTML and JavaScript (canvas, no libraries).</p>
+  <p class="terminus">Data: bird profiles from the Aloft data repository (aloftdata.eu), CC0, described in Desmet, P. et al. (2025), Biological data derived from European weather radars, Scientific Data 12, 361, <a href="https://doi.org/10.1038/s41597-025-04641-5">doi.org/10.1038/s41597-025-04641-5</a>. We acknowledge the European Operational Program for Exchange of Weather Radar Information (EUMETNET/OPERA) for providing access to European radar data, facilitated through a research-only license agreement between EUMETNET/OPERA members and ENRAM. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, CC BY 4.0 (Zippenfenig 2023, doi 10.5281/zenodo.7970649), ECMWF IFS model. Offshore wind farms: EMODnet Human Activities, Energy, Wind Farms, and its primary sources. Made with Natural Earth. Night lights: NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. Studies cited: Bauer, S. et al. (2026), Bird migration and wind-energy production across Western Europe, Nature Sustainability, doi 10.1038/s41893-026-01853-4; Van Doren, B. M. et al. (2017), High-intensity urban light installation dramatically alters nocturnal bird migration, PNAS 114, 11175. Fonts: Bricolage Grotesque and Newsreader, SIL Open Font License. This is an independent project, not affiliated with or endorsed by Aloft, EUMETNET/OPERA, ENRAM, Open-Meteo, ECMWF, EMODnet or NASA.</p>
+</section>
+
+</div>
+</main>
+</body>
+</html>

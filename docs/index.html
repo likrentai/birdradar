@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A night of songbirds over Europe: 17 to 18 October 2026 on weather radar</title>
+<meta name="description" content="Animated map of nocturnal bird migration over Europe on the night of 17 to 18 October 2026, from weather radar data (Aloft), with model wind, dusk and offshore wind farms.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --bg: #070a10;
+  --panel: #0e131c;
+  --line: #1d2633;
+  --text: #d6dde6;
+  --muted: #8c99a8;
+  --amber: #ffb54d;
+  --wind: #a9c3dc;
+  --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+  --body: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+a { color: var(--wind); }
+header { padding: 18px 22px 8px; }
+h1 { font-family: var(--sans); font-weight: 700; font-size: 28px; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin-top: 4px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 8px 22px 22px; }
+.mapcol { min-width: 0; }
+.mapbox { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#map { display: block; width: 100%; cursor: grab; touch-action: pan-y; }
+#map.dragging { cursor: grabbing; }
+.zoom { position: absolute; right: 12px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.zoom button { width: 30px; height: 30px; font-family: var(--sans); font-weight: 700; font-size: 18px; line-height: 1; color: var(--text); background: rgba(14, 19, 28, 0.85); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.zoom button:hover { border-color: #3a4a5e; }
+.hint { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.clock { position: absolute; left: 12px; top: 10px; font-family: var(--sans); pointer-events: none; text-shadow: 0 1px 3px #000; }
+.clock .t { font-weight: 700; font-size: 24px; }
+.clock .l { font-size: 13px; color: var(--muted); }
+.badge { display: none; margin-top: 4px; font-size: 12px; font-weight: 600; color: #070a10; background: var(--wind); border-radius: 4px; padding: 1px 6px; }
+.chapter { position: absolute; right: 12px; bottom: 10px; max-width: 46%; font-size: 13px; color: var(--text); background: rgba(14, 19, 28, 0.82); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; pointer-events: none; }
+.chapter:empty { display: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 6px; }
+.controls button { font-family: var(--sans); font-weight: 600; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.controls button:hover { border-color: #3a4a5e; }
+.controls button.on { border-color: #6b7f96; background: #1a2435; }
+.controls .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.controls input[type=range] { flex: 1 1 160px; accent-color: var(--amber); }
+#playBtn { min-width: 74px; }
+.chartbox { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 4px; }
+.chartbox .ct { font-family: var(--sans); font-weight: 600; font-size: 13px; color: var(--text); }
+#chart { display: block; width: 100%; height: 132px; cursor: pointer; }
+aside { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-size: 14px; align-self: start; }
+aside h2 { font-family: var(--sans); font-weight: 600; font-size: 15px; margin: 14px 0 6px; }
+aside h2:first-child { margin-top: 0; }
+aside p { margin: 6px 0; }
+.legend { list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; gap: 10px; align-items: flex-start; margin: 7px 0; }
+.legend canvas { flex: 0 0 34px; }
+.note { color: var(--muted); }
+.credits { color: var(--muted); font-size: 12px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+#err { display: none; margin: 20px 22px; padding: 12px; border: 1px solid #a33; border-radius: 6px; background: #2a1010; }
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); padding: 6px 10px 16px; }
+  header { padding: 14px 12px 4px; }
+  h1 { font-size: 22px; }
+  .clock .t { font-size: 18px; }
+  .chapter { max-width: 70%; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>A night of songbirds over Europe</h1>
+  <div class="sub">17 to 18 October 2026, seen by weather radars. Behind a cold front, migrants leave Scandinavia at dusk and ride a northerly wind across the North Sea.</div>
+</header>
+<div id="err"></div>
+<div class="main">
+  <div class="mapcol">
+    <div class="mapbox">
+      <canvas id="map" aria-label="Animated map of bird migration over northern and central Europe"></canvas>
+      <div class="clock"><div class="t" id="clockT">--:-- UTC</div><div class="l" id="clockL"></div><div class="badge" id="typBadge">Typical night</div></div>
+      <div class="zoom"><button id="zIn" title="Zoom in" aria-label="Zoom in">+</button><button id="zOut" title="Zoom out" aria-label="Zoom out">&minus;</button></div>
+      <div class="chapter" id="chapter"></div>
+    </div>
+    <div class="controls">
+      <button id="playBtn">&#10074;&#10074; Pause</button>
+      <button id="speedBtn" title="Playback speed">1x</button>
+      <input type="range" id="slider" min="0" max="1125" step="5" value="150" aria-label="Time">
+      <span class="sep"></span>
+      <button id="windBtn" class="on">Wind</button>
+      <button id="radarBtn">Radars only</button>
+      <button id="typBtn">Typical night</button>
+    </div>
+    <div class="controls">
+      <button id="vDep">Departures at dusk</button>
+      <button id="vArr">Arrivals at the coasts</button>
+      <button id="vAll">Zoom out</button>
+      <span class="hint">Drag the map to move; + and &minus;, double click or Ctrl + wheel to zoom.</span>
+    </div>
+    <div class="chartbox">
+      <div class="ct">Share of radars with at least twice their typical night of birds, every 15 minutes (click to jump)</div>
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+  <aside>
+    <h2>On the map</h2>
+    <ul class="legend">
+      <li><canvas id="lgBird" width="34" height="18"></canvas><span>Migrating birds, as small songbird equivalents. Brighter = more birds than that radar's typical autumn night. Each trail is the last hour or so of flight.</span></li>
+      <li><canvas id="lgWind" width="34" height="18"></canvas><span>Wind at about 750 m (weather model). Dashes move faster in stronger wind.</span></li>
+      <li><canvas id="lgRadar" width="34" height="18"></canvas><span>Weather radar with bird data; grey: no usable data at that moment.</span></li>
+      <li><canvas id="lgFarm" width="34" height="18"></canvas><span>Offshore wind farm; glows when a strong bird stream passes.</span></li>
+      <li><canvas id="lgDusk" width="34" height="18"></canvas><span>Daylight and the dusk edge; birds take off once the sun is 6&deg; below the horizon.</span></li>
+    </ul>
+    <h2>What to watch for</h2>
+    <p class="note">Watch the birds switch on behind the dusk edge as it sweeps west. Most radars see take off about 15 minutes after dusk, and the wave keeps pace with sunset. Later, birds arrive over radars far from where they took off, such as the Dutch coast and south west France. In the far north the trails turn east and south east, along a strong westerly to north-westerly wind. Whether the birds there were pushed off a south-westerly course or simply carried by the wind, the radar data cannot tell. "Typical night" puts every radar at its own usual level, for comparison. "Radars only" shows the measurements without the blending between radars.</p>
+    <h2>Limitations</h2>
+    <p class="note">Radars measure targets in the air above them, not species. Numbers assume a small songbird sized target; radars that mostly saw insect like targets were left out. Birds are drawn only within about 200 km of a radar with data, blended between radars; much of France and Germany had no usable radar data in 2026 and stays dark. Directions are measured at each radar. City lights are shown as context only.</p>
+    <div class="credits">
+      Bird profiles: Aloft (<a href="https://doi.org/10.1038/s41597-025-04641-5" target="_blank" rel="noopener">Desmet et al. 2025</a>, Scientific Data), CC0, from European weather radars. We acknowledge the European Operational Program for Exchange of Weather Radar Information (EUMETNET/OPERA) for providing access to European radar data, facilitated through a research-only license agreement between EUMETNET/OPERA members and ENRAM.
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (CC BY 4.0), ECMWF IFS model.
+      Offshore wind farms: EMODnet Human Activities.
+      Made with Natural Earth. Night lights: NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Rom&aacute;n, NASA GSFC.
+      Independent project by Lik Ren Tai. <a href="case-study.html">Read the case study</a> or see the <a href="https://github.com/likrentai/birdradar" target="_blank" rel="noopener">code on GitHub</a>.
+    </div>
+  </aside>
+</div>
+<script>
+// ===== SETTINGS =====
+const SETTINGS = {
+  START_TIME: "15:30", // <- clock time (UTC) when the page opens
+  LOOP_TIME: "15:00", // <- clock time to restart from after the end of the night
+  AUTO_ZOOM_TIME: "18:45", // <- on the first play, zoom out to the whole map at this time
+  MINUTES_PER_SECOND: 15, // <- clock speed at 1x (minutes of night per second)
+  SPEEDS: [0.5, 1, 2, 4], // <- choices on the speed button
+  VIEWS: {
+    dep: { west: -2, east: 30, south: 54, north: 71, time: "16:00", text: "Departures at dusk: as the sun sets, birds lift off over Sweden, Norway and Finland, about 15 minutes after dusk." }, // <- opening view
+    arr: { west: -6, east: 15, south: 42, north: 58.5, time: "20:00", text: "Arrivals at the coasts: hours after dusk, birds reach the Dutch and Belgian coast and later south west France." }, // <- arrivals view
+    all: { west: -12, east: 32, south: 42, north: 71, time: null, text: "" } // <- "Zoom out": as far out as the map can go without gaps
+  },
+  VIEW_MOVE_SECONDS: 1.4, // <- VISUAL: duration of a zoom between views
+  MAX_ZOOM: 8, // <- deepest zoom, as a multiple of the widest view that still fills the map
+  ZOOM_STEP: 1.6, // <- zoom factor of the + and - buttons and double click
+  REDRAW_DELAY_MS: 150, // <- after moving the map, wait this long before redrawing it sharply
+  SHAPE_LAT: 57, // <- latitude where map shapes are true (east west squeeze = cos of this)
+  MAX_MAP_HEIGHT: 0.78, // <- VISUAL: largest map height as a share of the window height
+  FIELD_RES: 0.25, // <- bird field grid (degrees)
+  RADAR_REACH_KM: 120, // <- full strength within this distance of a radar with data
+  FADE_END_KM: 200, // <- birds fade to nothing at this distance from the nearest radar with data
+  SMOOTH_KM: 130, // <- how far a radar's value spreads when blending neighbours
+  TT_FLOOR: 0.3, // <- "times typical" at which birds become invisible
+  TT_MAX: 150, // <- "times typical" at full brightness (higher values are capped)
+  PARTICLES_PER_MPX: 9000, // <- VISUAL: particle density at full brightness (per million screen pixels)
+  LIFE_MINUTES: [70, 200], // <- VISUAL: shortest and longest particle life (minutes of night)
+  TRAIL_MINUTES: 75, // <- VISUAL: trail length, in minutes of real flight
+  TRAIL_SAMPLE_MINUTES: 5, // <- trail point every this many minutes
+  BIRD_LOW: [255, 150, 40], // <- VISUAL: colour of faint birds (amber)
+  BIRD_HIGH: [255, 244, 220], // <- VISUAL: colour of the strongest birds (white)
+  WIND_SPACING_DEG: 1.4, // <- VISUAL: distance between wind streamline seeds
+  WIND_STEPS: 16, // <- VISUAL: streamline length in steps
+  WIND_STEP_DEG: 0.22, // <- VISUAL: streamline step length (degrees)
+  WIND_RGB: [169, 195, 220], // <- VISUAL: wind colour
+  WIND_ALPHA: 0.30, // <- VISUAL: wind strength on screen
+  WIND_DASH: [5, 7], // <- VISUAL: dash and gap (px)
+  WIND_DASH_PX_PER_MS: 1.2, // <- VISUAL: dash speed on screen, px per second for each m/s of wind (at any playback speed)
+  LIGHTS_ALPHA: 0.55, // <- VISUAL: brightness of city lights
+  DAY_VEIL: [52, 70, 98, 0.80], // <- VISUAL: colour and strength of the daylight veil
+  LAND: "#121923", // <- VISUAL
+  SEA: "#070a10", // <- VISUAL
+  COAST: "rgba(130, 150, 172, 0.40)", // <- VISUAL
+  FARM_LINE: "rgba(150, 180, 205, 0.45)", // <- VISUAL
+  EDGE_FADE_PX: 40, // <- VISUAL: soft fade where the data box ends on wide screens
+  SEED: 7 // <- random seed
+};
+// ===== END SETTINGS =====
+
+const DEG = Math.PI / 180;
+const mapCanvas = document.getElementById("map");
+const chartCanvas = document.getElementById("chart");
+const S = {
+  D: null,
+  t: 0,
+  total: 0,
+  playing: true,
+  speedIndex: 1,
+  wind: true,
+  radarsOnly: false,
+  typical: false,
+  autoZoom: true,
+  view: null,
+  move: null,
+  proj: null,
+  cacheView: null,
+  viewDirty: false,
+  lastViewChange: 0,
+  pointers: new Map(),
+  dragging: false,
+  W: 0,
+  H: 0,
+  dpr: 1,
+  particles: [],
+  fields: { real: [], typical: [] },
+  cells: null,
+  base: null,
+  over: null,
+  veil: null,
+  veilT: -1,
+  winds: {},
+  sprite: null,
+  lastFrame: 0,
+  frames: 0,
+  frameMs: 0,
+  fpsT: 0
+};
+let rng = mulberry32(SETTINGS.SEED);
+
+function showError(msg) {
+  const el = document.getElementById("err");
+  el.style.display = "block";
+  el.textContent = msg;
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function smoothstep(e0, e1, x) {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function km(lon1, lat1, lon2, lat2) {
+  const dx = (lon1 - lon2) * 111.32 * Math.cos((lat1 + lat2) / 2 * DEG);
+  const dy = (lat1 - lat2) * 110.57;
+  return Math.hypot(dx, dy);
+}
+
+function brightnessFromTT(tt) {
+  if (tt === null || tt <= SETTINGS.TT_FLOOR) {
+    return 0;
+  }
+  const lo = Math.log10(SETTINGS.TT_FLOOR);
+  const hi = Math.log10(SETTINGS.TT_MAX);
+  return Math.min(1, (Math.log10(tt) - lo) / (hi - lo));
+}
+
+function minutesOf(hhmm) {
+  const first = S.D.night.steps[0];
+  const h0 = Number(first.slice(11, 13)) * 60 + Number(first.slice(14, 16));
+  let m = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) - h0;
+  if (m < 0) {
+    m += 1440;
+  }
+  return m;
+}
+
+async function loadAll() {
+  if (location.protocol === "file:") {
+    throw new Error("This page was opened as a file, so it cannot read its data files. Start a local server in the docs folder and open http://localhost:8000.");
+  }
+  const names = ["night", "wind", "sun", "windfarms", "basemap"];
+  const out = {};
+  for (const n of names) {
+    const r = await fetch("data/" + n + ".json");
+    if (!r.ok) {
+      throw new Error("Could not load data/" + n + ".json (HTTP " + r.status + ").");
+    }
+    out[n] = await r.json();
+  }
+  out.lights = await new Promise(function (resolve, reject) {
+    const img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { reject(new Error("Could not load data/lights_europe.jpg.")); };
+    img.src = "data/lights_europe.jpg";
+  });
+  return out;
+}
+
+// ----- projection: plain longitude and latitude, east west squeezed by cos(SHAPE_LAT) -----
+// a view is a centre (cx, cy in degrees) and a scale s (pixels per degree of latitude)
+const KX = Math.cos(SETTINGS.SHAPE_LAT * DEG);
+
+function makeProjection(W, H, v) {
+  return {
+    s: v.s,
+    x: function (lon) { return W / 2 + (lon - v.cx) * KX * v.s; },
+    y: function (lat) { return H / 2 - (lat - v.cy) * v.s; },
+    lon: function (x) { return v.cx + (x - W / 2) / (KX * v.s); },
+    lat: function (y) { return v.cy - (y - H / 2) / v.s; }
+  };
+}
+
+function minScale() {
+  const box = S.D.night.box;
+  return Math.max(S.W / ((box[2] - box[0]) * KX), S.H / (box[3] - box[1]));
+}
+
+function clampView(v) {
+  const box = S.D.night.box;
+  const smin = minScale();
+  const s = Math.max(smin, Math.min(smin * SETTINGS.MAX_ZOOM, v.s));
+  const hw = S.W / 2 / (KX * s);
+  const hh = S.H / 2 / s;
+  const cx = Math.max(box[0] + hw, Math.min(box[2] - hw, v.cx));
+  const cy = Math.max(box[1] + hh, Math.min(box[3] - hh, v.cy));
+  return { cx: cx, cy: cy, s: s };
+}
+
+function boxToView(b) {
+  const s = Math.min(S.W / ((b.east - b.west) * KX), S.H / (b.north - b.south));
+  return clampView({ cx: (b.west + b.east) / 2, cy: (b.south + b.north) / 2, s: s });
+}
+
+function setView(v) {
+  S.view = clampView(v);
+  S.proj = makeProjection(S.W, S.H, S.view);
+  S.viewDirty = true;
+  S.lastViewChange = performance.now();
+  mapCanvas.style.touchAction = S.view.s > minScale() * 1.02 ? "none" : "pan-y";
+}
+
+function zoomAt(px, py, factor) {
+  const lon = S.proj.lon(px);
+  const lat = S.proj.lat(py);
+  const smin = minScale();
+  const s = Math.max(smin, Math.min(smin * SETTINGS.MAX_ZOOM, S.view.s * factor));
+  const cx = lon - (px - S.W / 2) / (KX * s);
+  const cy = lat + (py - S.H / 2) / s;
+  S.move = null;
+  setView({ cx: cx, cy: cy, s: s });
+}
+
+// ----- sun and wind grids -----
+function gridSample(arr, g, lon, lat) {
+  const fy = (lat - g.lat0) / g.dlat;
+  const fx = (lon - g.lon0) / g.dlon;
+  const y0 = Math.max(0, Math.min(g.nlat - 2, Math.floor(fy)));
+  const x0 = Math.max(0, Math.min(g.nlon - 2, Math.floor(fx)));
+  const ty = Math.min(1, Math.max(0, fy - y0));
+  const tx = Math.min(1, Math.max(0, fx - x0));
+  const i = y0 * g.nlon + x0;
+  const a = lerp(arr[i], arr[i + 1], tx);
+  const b = lerp(arr[i + g.nlon], arr[i + g.nlon + 1], tx);
+  return lerp(a, b, ty);
+}
+
+function stepAt(t) {
+  const n = S.D.night.steps.length;
+  const k = Math.min(n - 1, Math.floor(t / 15));
+  const k1 = Math.min(n - 1, k + 1);
+  return [k, k1, Math.min(1, (t - k * 15) / 15)];
+}
+
+function sunAtStep(k, lon, lat) {
+  return gridSample(S.D.sun.values[k], S.D.sun, lon, lat) / 10;
+}
+
+function sunAt(t, lon, lat) {
+  const s = stepAt(t);
+  return lerp(sunAtStep(s[0], lon, lat), sunAtStep(s[1], lon, lat), s[2]);
+}
+
+// ----- bird field: neighbour lists once, then each quarter hour is a quick weighted sum -----
+function buildCells() {
+  const box = S.D.night.box;
+  const res = SETTINGS.FIELD_RES;
+  const nx = Math.round((box[2] - box[0]) / res) + 1;
+  const ny = Math.round((box[3] - box[1]) / res) + 1;
+  const sig2 = SETTINGS.SMOOTH_KM * SETTINGS.SMOOTH_KM;
+  const reach = SETTINGS.FADE_END_KM * 1.6;
+  const radars = S.D.night.radars;
+  const list = new Array(nx * ny);
+  for (let j = 0; j < ny; j++) {
+    const lat = box[1] + j * res;
+    for (let i = 0; i < nx; i++) {
+      const lon = box[0] + i * res;
+      const near = [];
+      for (let r = 0; r < radars.length; r++) {
+        const d = km(lon, lat, radars[r].lon, radars[r].lat);
+        if (d <= reach) {
+          near.push([r, d, Math.exp(-d * d / sig2)]);
+        }
+      }
+      near.sort(function (a, b) { return a[1] - b[1]; });
+      list[j * nx + i] = near;
+    }
+  }
+  S.cells = { nx: nx, ny: ny, list: list, lon0: box[0], lat0: box[1], dlon: res, dlat: res, nlon: nx, nlat: ny };
+}
+
+function radarValue(r, k, typical) {
+  const tt = r.tt[k];
+  if (tt === null) {
+    return null;
+  }
+  if (!typical) {
+    return tt;
+  }
+  return sunAtStep(k, r.lon, r.lat) < -6 ? 1 : 0;
+}
+
+function buildField(k, typical) {
+  const C = S.cells;
+  const radars = S.D.night.radars;
+  const n = C.nx * C.ny;
+  const B = new Float32Array(n);
+  const U = new Float32Array(n);
+  const V = new Float32Array(n);
+  const bR = radars.map(function (r) { const v = radarValue(r, k, typical); return v === null ? null : brightnessFromTT(v); });
+  for (let j = 0; j < C.ny; j++) {
+    const lat = C.lat0 + j * C.dlat;
+    for (let i = 0; i < C.nx; i++) {
+      const idx = j * C.nx + i;
+      const near = C.list[idx];
+      let wsum = 0;
+      let bsum = 0;
+      let wv = 0;
+      let usum = 0;
+      let vsum = 0;
+      let dmin = 1e9;
+      for (const nb of near) {
+        const b = bR[nb[0]];
+        if (b === null) {
+          continue;
+        }
+        if (nb[1] < dmin) {
+          dmin = nb[1];
+        }
+        wsum += nb[2];
+        bsum += nb[2] * b;
+        const r = radars[nb[0]];
+        if (r.u[k] !== null && b > 0) {
+          wv += nb[2] * b;
+          usum += nb[2] * b * r.u[k];
+          vsum += nb[2] * b * r.v[k];
+        }
+      }
+      if (wsum === 0) {
+        continue;
+      }
+      const fade = 1 - smoothstep(SETTINGS.RADAR_REACH_KM, SETTINGS.FADE_END_KM, dmin);
+      const night = smoothstep(-3, -6, sunAtStep(k, C.lon0 + i * C.dlon, lat));
+      B[idx] = (bsum / wsum) * fade * night;
+      U[idx] = wv > 0 ? usum / wv : 0;
+      V[idx] = wv > 0 ? vsum / wv : 0;
+    }
+  }
+  return { B: B, U: U, V: V };
+}
+
+function field(k) {
+  const set = S.typical ? S.fields.typical : S.fields.real;
+  if (!set[k]) {
+    set[k] = buildField(k, S.typical);
+  }
+  return set[k];
+}
+
+function birdAt(t, lon, lat) {
+  const s = stepAt(t);
+  const a = field(s[0]);
+  const b = field(s[1]);
+  const C = S.cells;
+  const ba = gridSample(a.B, C, lon, lat);
+  const bb = gridSample(b.B, C, lon, lat);
+  const ua = gridSample(a.U, C, lon, lat);
+  const ub = gridSample(b.U, C, lon, lat);
+  const va = gridSample(a.V, C, lon, lat);
+  const vb = gridSample(b.V, C, lon, lat);
+  return [lerp(ba, bb, s[2]), lerp(ua, ub, s[2]), lerp(va, vb, s[2])];
+}
+
+function inBox(lon, lat) {
+  const box = S.D.night.box;
+  return lon >= box[0] && lon <= box[2] && lat >= box[1] && lat <= box[3];
+}
+
+// ----- particles -----
+function spawnRate() {
+  const life = (SETTINGS.LIFE_MINUTES[0] + SETTINGS.LIFE_MINUTES[1]) / 2;
+  return S.W * S.H / 1e6 * SETTINGS.PARTICLES_PER_MPX / life;
+}
+
+function viewBounds() {
+  const box = S.D.night.box;
+  const p = S.proj;
+  return [Math.max(box[0], p.lon(0)), Math.max(box[1], p.lat(S.H)), Math.min(box[2], p.lon(S.W)), Math.min(box[3], p.lat(0))];
+}
+
+function spawn(t, dtMin) {
+  const vb = viewBounds();
+  let tries = spawnRate() * dtMin;
+  while (tries > 0) {
+    if (tries < 1 && rng() > tries) {
+      break;
+    }
+    tries -= 1;
+    const lon = lerp(vb[0], vb[2], rng());
+    const lat = lerp(vb[1], vb[3], rng());
+    const f = birdAt(t, lon, lat);
+    if (rng() > f[0]) {
+      continue;
+    }
+    const life = lerp(SETTINGS.LIFE_MINUTES[0], SETTINGS.LIFE_MINUTES[1], rng());
+    S.particles.push({ lon: lon, lat: lat, age: 0, life: life, b: f[0], hist: [], next: t + SETTINGS.TRAIL_SAMPLE_MINUTES });
+  }
+}
+
+function advance(t, dtMin) {
+  const keep = [];
+  const maxHist = Math.round(SETTINGS.TRAIL_MINUTES / SETTINGS.TRAIL_SAMPLE_MINUTES);
+  const vb = viewBounds();
+  const pad = 2;
+  for (const p of S.particles) {
+    const f = birdAt(t, p.lon, p.lat);
+    p.b = f[0];
+    p.age += dtMin;
+    if (p.age > p.life || p.b < 0.01) {
+      continue;
+    }
+    p.lon += f[1] * 60 * dtMin / (111320 * Math.cos(p.lat * DEG));
+    p.lat += f[2] * 60 * dtMin / 110570;
+    if (!inBox(p.lon, p.lat) || p.lon < vb[0] - pad || p.lon > vb[2] + pad || p.lat < vb[1] - pad || p.lat > vb[3] + pad) {
+      continue;
+    }
+    while (t >= p.next) {
+      p.hist.push([p.lon, p.lat]);
+      if (p.hist.length > maxHist) {
+        p.hist.shift();
+      }
+      p.next += SETTINGS.TRAIL_SAMPLE_MINUTES;
+    }
+    keep.push(p);
+  }
+  S.particles = keep;
+}
+
+function jumpTo(t) {
+  S.t = Math.max(0, Math.min(S.total, t));
+  S.particles = [];
+  rng = mulberry32(SETTINGS.SEED + Math.round(S.t));
+  const warm = Math.min(SETTINGS.TRAIL_MINUTES + 30, S.t);
+  const dt = 2.5;
+  let tt = S.t - warm;
+  while (tt < S.t) {
+    const d = Math.min(dt, S.t - tt);
+    tt += d;
+    advance(tt, d);
+    spawn(tt, d);
+  }
+  S.veilT = -1;
+}
+
+// ----- static layers (redrawn only on resize or view change) -----
+function pathRing(ctx, ring) {
+  for (let i = 0; i < ring.length; i++) {
+    const x = S.proj.x(ring[i][0]);
+    const y = S.proj.y(ring[i][1]);
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
+  }
+}
+
+function boxRect() {
+  const box = S.D.night.box;
+  const x0 = S.proj.x(box[0]);
+  const y0 = S.proj.y(box[3]);
+  return [x0, y0, S.proj.x(box[2]) - x0, S.proj.y(box[1]) - y0];
+}
+
+function newLayer() {
+  const c = document.createElement("canvas");
+  c.width = Math.round(S.W * S.dpr);
+  c.height = Math.round(S.H * S.dpr);
+  const ctx = c.getContext("2d");
+  ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  return [c, ctx];
+}
+
+function buildStatic() {
+  const r = boxRect();
+  const a = newLayer();
+  const ctx = a[1];
+  ctx.fillStyle = SETTINGS.SEA;
+  ctx.fillRect(0, 0, S.W, S.H);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r[0], r[1], r[2], r[3]);
+  ctx.clip();
+  ctx.beginPath();
+  for (const poly of S.D.basemap.land) {
+    for (const ring of poly) {
+      pathRing(ctx, ring);
+      ctx.closePath();
+    }
+  }
+  ctx.fillStyle = SETTINGS.LAND;
+  ctx.fill("evenodd");
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = SETTINGS.LIGHTS_ALPHA;
+  ctx.drawImage(S.D.lights, r[0], r[1], r[2], r[3]);
+  ctx.restore();
+  S.base = a[0];
+  const b = newLayer();
+  const o = b[1];
+  o.save();
+  o.beginPath();
+  o.rect(r[0], r[1], r[2], r[3]);
+  o.clip();
+  o.beginPath();
+  for (const line of S.D.basemap.coast) {
+    pathRing(o, line);
+  }
+  o.strokeStyle = SETTINGS.COAST;
+  o.lineWidth = 0.7;
+  o.stroke();
+  o.strokeStyle = SETTINGS.FARM_LINE;
+  o.lineWidth = 0.8;
+  for (const f of S.D.windfarms.farms) {
+    if (f.rings.length === 0) {
+      o.strokeRect(S.proj.x(f.lon) - 1, S.proj.y(f.lat) - 1, 2, 2);
+      continue;
+    }
+    o.beginPath();
+    for (const ring of f.rings) {
+      pathRing(o, ring);
+      o.closePath();
+    }
+    o.stroke();
+  }
+  o.restore();
+  S.over = b[0];
+  S.winds = {};
+  S.veilT = -1;
+  S.cacheView = Object.assign({}, S.view);
+  S.viewDirty = false;
+}
+
+// cached layers were drawn for S.cacheView; this maps them onto the current view
+function cacheMatrix() {
+  const c = S.cacheView;
+  const a = S.view.s / c.s;
+  const tx = S.proj.x(c.cx) - a * S.W / 2;
+  const ty = S.proj.y(c.cy) - a * S.H / 2;
+  return [a, tx, ty];
+}
+
+function buildVeil(t) {
+  const box = S.D.night.box;
+  const w = 180;
+  const h = 144;
+  if (!S.veil) {
+    S.veil = document.createElement("canvas");
+    S.veil.width = w;
+    S.veil.height = h;
+  }
+  const cx = S.veil.getContext("2d");
+  const img = cx.createImageData(w, h);
+  const veil = SETTINGS.DAY_VEIL;
+  for (let j = 0; j < h; j++) {
+    const lat = box[3] - (j + 0.5) / h * (box[3] - box[1]);
+    for (let i = 0; i < w; i++) {
+      const lon = box[0] + (i + 0.5) / w * (box[2] - box[0]);
+      const s = sunAt(t, lon, lat);
+      const day = smoothstep(-8, -1, s);
+      const edge = Math.max(0, 1 - Math.abs(s + 6) / 1.2);
+      const p = (j * w + i) * 4;
+      img.data[p] = Math.round(lerp(veil[0], 255, edge * 0.6));
+      img.data[p + 1] = Math.round(lerp(veil[1], 190, edge * 0.6));
+      img.data[p + 2] = Math.round(lerp(veil[2], 120, edge * 0.6));
+      img.data[p + 3] = Math.round(255 * Math.min(1, veil[3] * day + 0.12 * edge));
+    }
+  }
+  cx.putImageData(img, 0, 0);
+  S.veilT = t;
+}
+
+// ----- wind streamlines, one set per model hour, grouped by speed so each group shares a dash offset -----
+function windAt(h, lon, lat) {
+  const u = gridSample(S.D.wind.u[h], S.D.wind, lon, lat) / 10;
+  const v = gridSample(S.D.wind.v[h], S.D.wind, lon, lat) / 10;
+  return [u, v];
+}
+
+function windLines(h) {
+  if (S.winds[h]) {
+    return S.winds[h];
+  }
+  const box = S.D.night.box;
+  const r = mulberry32(SETTINGS.SEED + 11);
+  const sp = SETTINGS.WIND_SPACING_DEG;
+  const groups = [];
+  for (let g = 0; g < 6; g++) {
+    groups.push(new Path2D());
+  }
+  for (let lat = box[1]; lat <= box[3]; lat += sp * 0.8) {
+    for (let lon = box[0]; lon <= box[2]; lon += sp) {
+      let x = lon + (r() - 0.5) * sp;
+      let y = lat + (r() - 0.5) * sp * 0.8;
+      const pts = [[x, y]];
+      let ssum = 0;
+      for (let n = 0; n < SETTINGS.WIND_STEPS; n++) {
+        const w = windAt(h, x, y);
+        const speed = Math.hypot(w[0], w[1]);
+        if (speed < 0.5) {
+          break;
+        }
+        ssum += speed;
+        x += w[0] / speed * SETTINGS.WIND_STEP_DEG / Math.cos(y * DEG);
+        y += w[1] / speed * SETTINGS.WIND_STEP_DEG;
+        if (!inBox(x, y)) {
+          break;
+        }
+        pts.push([x, y]);
+      }
+      if (pts.length < 3) {
+        continue;
+      }
+      const mean = ssum / (pts.length - 1);
+      const g = Math.min(5, Math.floor(mean / 4));
+      const path = groups[g];
+      path.moveTo(S.proj.x(pts[0][0]), S.proj.y(pts[0][1]));
+      for (let n = 1; n < pts.length; n++) {
+        path.lineTo(S.proj.x(pts[n][0]), S.proj.y(pts[n][1]));
+      }
+    }
+  }
+  S.winds[h] = groups;
+  return groups;
+}
+
+function drawWind(ctx, now) {
+  const hours = S.D.wind.hours;
+  const first = S.D.night.steps[0];
+  const h0 = hours.indexOf(first.slice(0, 14) + "00Z");
+  const hf = h0 + S.t / 60;
+  const ha = Math.max(0, Math.min(hours.length - 1, Math.floor(hf)));
+  const hb = Math.min(hours.length - 1, ha + 1);
+  const f = hf - Math.floor(hf);
+  const rgb = SETTINGS.WIND_RGB.join(",");
+  const m = cacheMatrix();
+  ctx.save();
+  ctx.setTransform(S.dpr * m[0], 0, 0, S.dpr * m[0], S.dpr * m[1], S.dpr * m[2]);
+  ctx.lineWidth = 0.9 / m[0];
+  ctx.lineCap = "round";
+  ctx.setLineDash(SETTINGS.WIND_DASH.map(function (d) { return d / m[0]; }));
+  const sets = [[ha, 1 - f], [hb, f]];
+  for (const set of sets) {
+    if (set[1] < 0.02) {
+      continue;
+    }
+    const groups = windLines(set[0]);
+    ctx.strokeStyle = "rgba(" + rgb + "," + (SETTINGS.WIND_ALPHA * set[1]).toFixed(3) + ")";
+    for (let g = 0; g < groups.length; g++) {
+      const speed = g * 4 + 2;
+      ctx.lineDashOffset = -now / 1000 * speed * SETTINGS.WIND_DASH_PX_PER_MS / m[0];
+      ctx.stroke(groups[g]);
+    }
+  }
+  ctx.restore();
+}
+
+// ----- birds, farms, radars -----
+function glowSprite(rgb) {
+  const c = document.createElement("canvas");
+  c.width = 32;
+  c.height = 32;
+  const cx = c.getContext("2d");
+  const g = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(" + rgb.join(",") + ",0.9)");
+  g.addColorStop(0.25, "rgba(" + rgb.join(",") + ",0.35)");
+  g.addColorStop(1, "rgba(" + rgb.join(",") + ",0)");
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, 32, 32);
+  return c;
+}
+
+function birdColour(b, a) {
+  const lo = SETTINGS.BIRD_LOW;
+  const hi = SETTINGS.BIRD_HIGH;
+  const t = b * b;
+  return "rgba(" + Math.round(lerp(lo[0], hi[0], t)) + "," + Math.round(lerp(lo[1], hi[1], t)) + "," + Math.round(lerp(lo[2], hi[2], t)) + "," + a.toFixed(3) + ")";
+}
+
+function drawBirds(ctx) {
+  const NB = 4;
+  const NA = 4;
+  const paths = [];
+  for (let i = 0; i < NB * NA; i++) {
+    paths.push(new Path2D());
+  }
+  const P = S.proj;
+  for (const p of S.particles) {
+    const pts = p.hist.concat([[p.lon, p.lat]]);
+    if (pts.length < 2) {
+      continue;
+    }
+    const bi = Math.min(NB - 1, Math.floor(p.b * NB));
+    for (let s = 0; s < pts.length - 1; s++) {
+      const ageShare = (pts.length - 1 - s) / (SETTINGS.TRAIL_MINUTES / SETTINGS.TRAIL_SAMPLE_MINUTES + 1);
+      const ai = Math.min(NA - 1, Math.floor(ageShare * NA));
+      const path = paths[bi * NA + ai];
+      path.moveTo(P.x(pts[s][0]), P.y(pts[s][1]));
+      path.lineTo(P.x(pts[s + 1][0]), P.y(pts[s + 1][1]));
+    }
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  for (let bi = 0; bi < NB; bi++) {
+    const b = (bi + 0.5) / NB;
+    ctx.lineWidth = 0.6 + 1.0 * b;
+    for (let ai = 0; ai < NA; ai++) {
+      const a = (1 - (ai + 0.5) / NA) * (0.2 + 0.55 * b);
+      ctx.strokeStyle = birdColour(b, a);
+      ctx.stroke(paths[bi * NA + ai]);
+    }
+  }
+  for (const p of S.particles) {
+    const fadeIn = Math.min(1, p.age / 10);
+    const fadeOut = Math.min(1, (p.life - p.age) / 15);
+    const a = fadeIn * fadeOut;
+    const hx = P.x(p.lon);
+    const hy = P.y(p.lat);
+    const gr = 3 + 6 * p.b;
+    ctx.globalAlpha = a * (0.35 + 0.5 * p.b);
+    ctx.drawImage(S.sprite, hx - gr, hy - gr, gr * 2, gr * 2);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = birdColour(p.b, 0.9);
+    const d = 1.4 + 1.6 * p.b;
+    ctx.fillRect(hx - d / 2, hy - d / 2, d, d);
+  }
+  ctx.restore();
+}
+
+function drawFarmGlow(ctx) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const f of S.D.windfarms.farms) {
+    const b = birdAt(S.t, f.lon, f.lat)[0];
+    if (b <= 0.15 || S.radarsOnly) {
+      continue;
+    }
+    const x = S.proj.x(f.lon);
+    const y = S.proj.y(f.lat);
+    const r = 6 + 10 * b;
+    ctx.globalAlpha = 0.25 + 0.45 * b;
+    ctx.drawImage(S.sprite, x - r, y - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}
+
+function radarNow(r) {
+  const s = stepAt(S.t);
+  const a = radarValue(r, s[0], S.typical);
+  const b = radarValue(r, s[1], S.typical);
+  if (a === null || b === null) {
+    return null;
+  }
+  return lerp(brightnessFromTT(a), brightnessFromTT(b), s[2]);
+}
+
+function drawRadars(ctx, now) {
+  ctx.save();
+  for (const r of S.D.night.radars) {
+    const x = S.proj.x(r.lon);
+    const y = S.proj.y(r.lat);
+    const b = radarNow(r);
+    if (S.radarsOnly && b !== null && b > 0) {
+      const base = 3 + 16 * b;
+      ctx.fillStyle = birdColour(b, 0.18 + 0.3 * b);
+      ctx.beginPath();
+      ctx.arc(x, y, base, 0, 2 * Math.PI);
+      ctx.fill();
+      const ph = (now / 1600 + r.lon * 0.13) % 1;
+      ctx.strokeStyle = birdColour(b, (1 - ph) * 0.7);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(x, y, base * (1 + ph * 0.9), 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, b !== null ? 3 : 2.2, 0, 2 * Math.PI);
+    ctx.strokeStyle = b !== null ? "rgba(230, 238, 246, 0.75)" : "rgba(120, 130, 142, 0.6)";
+    ctx.lineWidth = b !== null ? 1.1 : 0.9;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawEdgeFade(ctx) {
+  const r = boxRect();
+  const f = SETTINGS.EDGE_FADE_PX;
+  ctx.fillStyle = SETTINGS.SEA;
+  ctx.fillRect(0, 0, Math.max(0, r[0]), S.H);
+  ctx.fillRect(r[0] + r[2], 0, Math.max(0, S.W - r[0] - r[2]), S.H);
+  ctx.fillRect(0, 0, S.W, Math.max(0, r[1]));
+  ctx.fillRect(0, r[1] + r[3], S.W, Math.max(0, S.H - r[1] - r[3]));
+  const sides = [[r[0], r[0] + f, r[0]], [r[0] + r[2], r[0] + r[2] - f, r[0] + r[2] - f]];
+  for (const sd of sides) {
+    if (sd[0] < -f || sd[0] > S.W + f) {
+      continue;
+    }
+    const g = ctx.createLinearGradient(sd[0], 0, sd[1], 0);
+    g.addColorStop(0, SETTINGS.SEA);
+    g.addColorStop(1, "rgba(7, 10, 16, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(sd[2], r[1], f, r[3]);
+  }
+}
+
+// ----- chart under the map -----
+function drawChart() {
+  const dpr = S.dpr;
+  const W = chartCanvas.clientWidth;
+  const H = chartCanvas.clientHeight;
+  if (chartCanvas.width !== Math.round(W * dpr)) {
+    chartCanvas.width = Math.round(W * dpr);
+    chartCanvas.height = Math.round(H * dpr);
+  }
+  const ctx = chartCanvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const steps = S.D.night.steps;
+  const vals = S.D.night.totals.share_big;
+  const geo = chartGeometry(W, H);
+  const x = geo.x;
+  const y = geo.y;
+  ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle = "#8c99a8";
+  ctx.strokeStyle = "#1d2633";
+  ctx.lineWidth = 1;
+  for (const v of [0, 0.2, 0.4, 0.6]) {
+    ctx.beginPath();
+    ctx.moveTo(geo.L, y(v));
+    ctx.lineTo(W - geo.R, y(v));
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillText(Math.round(v * 100) + "%", geo.L - 5, y(v) + 4);
+  }
+  ctx.textAlign = "center";
+  for (let i = 0; i < steps.length; i++) {
+    if (steps[i].slice(14, 16) === "00" && Number(steps[i].slice(11, 13)) % 3 === 0) {
+      ctx.fillText(steps[i].slice(11, 16), x(i * 15), H - 6);
+    }
+  }
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(0));
+  for (let i = 0; i < vals.length; i++) {
+    ctx.lineTo(x(i * 15), y(vals[i] === null ? 0 : vals[i]));
+  }
+  ctx.lineTo(x((vals.length - 1) * 15), y(0));
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255, 181, 77, 0.16)";
+  ctx.fill();
+  ctx.beginPath();
+  for (let i = 0; i < vals.length; i++) {
+    const yy = y(vals[i] === null ? 0 : vals[i]);
+    if (i === 0) {
+      ctx.moveTo(x(0), yy);
+    } else {
+      ctx.lineTo(x(i * 15), yy);
+    }
+  }
+  ctx.strokeStyle = "#ffb54d";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const s = stepAt(S.t);
+  const now = lerp(vals[s[0]] || 0, vals[s[1]] || 0, s[2]);
+  const px = x(S.t);
+  ctx.strokeStyle = "rgba(230, 238, 246, 0.8)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(px, geo.T - 4);
+  ctx.lineTo(px, H - geo.B);
+  ctx.stroke();
+  ctx.fillStyle = "#d6dde6";
+  const right = px > W * 0.8;
+  ctx.textAlign = right ? "right" : "left";
+  ctx.fillText(Math.round(now * 100) + "% at " + clockText(S.t) + " UTC", px + (right ? -5 : 5), geo.T - 7);
+}
+
+function chartGeometry(W, H) {
+  const L = 34;
+  const R = 8;
+  const T = 20;
+  const B = 22;
+  return {
+    L: L,
+    R: R,
+    T: T,
+    B: B,
+    x: function (t) { return L + t / S.total * (W - L - R); },
+    t: function (px) { return (px - L) / (W - L - R) * S.total; },
+    y: function (v) { return T + (1 - v / 0.6) * (H - T - B); }
+  };
+}
+
+// ----- clock and legend -----
+function timeAt(t) {
+  const d = new Date(S.D.night.steps[0].replace("Z", ":00Z"));
+  return new Date(d.getTime() + t * 60000);
+}
+
+function clockText(t) {
+  return timeAt(t).toISOString().slice(11, 16);
+}
+
+function updateClock() {
+  const d = timeAt(S.t);
+  document.getElementById("clockT").textContent = clockText(S.t) + " UTC";
+  const tl = d.toLocaleTimeString("en-GB", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+  const dl = d.toLocaleDateString("en-GB", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short" });
+  document.getElementById("clockL").textContent = dl + " 2026, " + tl + " in Amsterdam";
+  document.getElementById("slider").value = Math.round(S.t);
+}
+
+function legend() {
+  let c = document.getElementById("lgBird").getContext("2d");
+  c.lineCap = "round";
+  for (let i = 0; i < 8; i++) {
+    c.strokeStyle = birdColour(0.7, 0.1 + i * 0.1);
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(4 + i * 3, 13 - i * 0.8);
+    c.lineTo(7 + i * 3, 12.2 - i * 0.8);
+    c.stroke();
+  }
+  c.globalCompositeOperation = "lighter";
+  c.drawImage(S.sprite, 22, 0, 14, 14);
+  c.fillStyle = birdColour(0.8, 0.95);
+  c.fillRect(28, 6, 2.4, 2.4);
+  c = document.getElementById("lgWind").getContext("2d");
+  c.strokeStyle = "rgba(169, 195, 220, 0.7)";
+  c.setLineDash(SETTINGS.WIND_DASH);
+  c.beginPath();
+  c.moveTo(2, 12);
+  c.quadraticCurveTo(17, 3, 32, 9);
+  c.stroke();
+  c = document.getElementById("lgRadar").getContext("2d");
+  c.strokeStyle = "rgba(230, 238, 246, 0.85)";
+  c.beginPath();
+  c.arc(9, 9, 3, 0, 2 * Math.PI);
+  c.stroke();
+  c.strokeStyle = "rgba(120, 130, 142, 0.8)";
+  c.beginPath();
+  c.arc(24, 9, 2.2, 0, 2 * Math.PI);
+  c.stroke();
+  c = document.getElementById("lgFarm").getContext("2d");
+  c.strokeStyle = SETTINGS.FARM_LINE;
+  c.strokeRect(4, 5, 9, 8);
+  c.globalCompositeOperation = "lighter";
+  c.drawImage(S.sprite, 17, -1, 20, 20);
+  c.globalCompositeOperation = "source-over";
+  c.strokeStyle = "rgba(255, 200, 120, 0.85)";
+  c.strokeRect(23, 5, 9, 8);
+  c = document.getElementById("lgDusk").getContext("2d");
+  const g = c.createLinearGradient(0, 0, 34, 0);
+  g.addColorStop(0, "rgba(52, 70, 98, 1)");
+  g.addColorStop(0.5, "rgba(255, 190, 120, 0.5)");
+  g.addColorStop(1, "rgba(7, 10, 16, 1)");
+  c.fillStyle = g;
+  c.fillRect(1, 3, 32, 12);
+}
+
+// ----- views and sizing -----
+function setSize() {
+  S.dpr = window.devicePixelRatio || 1;
+  const all = SETTINGS.VIEWS.all;
+  S.W = mapCanvas.parentElement.clientWidth;
+  const ratio = (all.north - all.south) / ((all.east - all.west) * Math.cos(SETTINGS.SHAPE_LAT * DEG));
+  S.H = Math.round(Math.min(S.W * ratio, window.innerHeight * SETTINGS.MAX_MAP_HEIGHT));
+  mapCanvas.style.height = S.H + "px";
+  mapCanvas.width = Math.round(S.W * S.dpr);
+  mapCanvas.height = Math.round(S.H * S.dpr);
+  setView(S.view ? S.view : boxToView(SETTINGS.VIEWS.dep));
+  buildStatic();
+}
+
+function easeInOut(x) {
+  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+}
+
+function goToView(name, jump) {
+  const v = SETTINGS.VIEWS[name];
+  S.move = { from: Object.assign({}, S.view), to: boxToView(v), start: performance.now() };
+  if (jump && v.time) {
+    jumpTo(minutesOf(v.time));
+    S.playing = true;
+  }
+  document.getElementById("chapter").textContent = v.text;
+  for (const id of ["vDep", "vArr", "vAll"]) {
+    document.getElementById(id).classList.remove("on");
+  }
+  document.getElementById({ dep: "vDep", arr: "vArr", all: "vAll" }[name]).classList.add("on");
+  updateButtons();
+}
+
+function stepView(now) {
+  if (!S.move) {
+    return;
+  }
+  const x = Math.min(1, (now - S.move.start) / (SETTINGS.VIEW_MOVE_SECONDS * 1000));
+  const e = easeInOut(x);
+  const a = S.move.from;
+  const b = S.move.to;
+  const s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), e));
+  const done = x >= 1;
+  setView({ cx: lerp(a.cx, b.cx, e), cy: lerp(a.cy, b.cy, e), s: s });
+  if (done) {
+    S.move = null;
+  }
+}
+
+// ----- main loop -----
+function frame(now) {
+  const dt = S.lastFrame ? Math.min(0.1, (now - S.lastFrame) / 1000) : 0;
+  S.lastFrame = now;
+  const t0 = performance.now();
+  stepView(now);
+  if (S.playing && dt > 0) {
+    const dtMin = dt * SETTINGS.MINUTES_PER_SECOND * SETTINGS.SPEEDS[S.speedIndex];
+    S.t += dtMin;
+    if (S.t >= S.total) {
+      jumpTo(minutesOf(SETTINGS.LOOP_TIME));
+    } else {
+      advance(S.t, dtMin);
+      spawn(S.t, dtMin);
+    }
+    if (S.autoZoom && S.t >= minutesOf(SETTINGS.AUTO_ZOOM_TIME)) {
+      S.autoZoom = false;
+      goToView("all", false);
+    }
+  }
+  if (S.viewDirty && !S.move && !S.dragging && now - S.lastViewChange > SETTINGS.REDRAW_DELAY_MS) {
+    buildStatic();
+    jumpTo(S.t);
+  }
+  if (Math.abs(S.t - S.veilT) >= 1) {
+    buildVeil(S.t);
+  }
+  const ctx = mapCanvas.getContext("2d");
+  const m = cacheMatrix();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = SETTINGS.SEA;
+  ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.setTransform(S.dpr * m[0], 0, 0, S.dpr * m[0], S.dpr * m[1], S.dpr * m[2]);
+  ctx.drawImage(S.base, 0, 0, S.W, S.H);
+  ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  const r = boxRect();
+  ctx.drawImage(S.veil, r[0], r[1], r[2], r[3]);
+  ctx.setTransform(S.dpr * m[0], 0, 0, S.dpr * m[0], S.dpr * m[1], S.dpr * m[2]);
+  ctx.drawImage(S.over, 0, 0, S.W, S.H);
+  ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  if (S.wind) {
+    drawWind(ctx, now);
+  }
+  drawFarmGlow(ctx);
+  if (!S.radarsOnly) {
+    drawBirds(ctx);
+  }
+  drawRadars(ctx, now);
+  drawEdgeFade(ctx);
+  updateClock();
+  drawChart();
+  S.frameMs += performance.now() - t0;
+  S.frames += 1;
+  if (now - S.fpsT > 5000) {
+    console.log("average frame " + (S.frameMs / S.frames).toFixed(1) + " ms over " + S.frames + " frames, " + S.particles.length + " birds");
+    S.frameMs = 0;
+    S.frames = 0;
+    S.fpsT = now;
+  }
+  requestAnimationFrame(frame);
+}
+
+function updateButtons() {
+  document.getElementById("playBtn").innerHTML = S.playing ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  document.getElementById("speedBtn").textContent = SETTINGS.SPEEDS[S.speedIndex] + "x";
+  document.getElementById("windBtn").classList.toggle("on", S.wind);
+  document.getElementById("radarBtn").classList.toggle("on", S.radarsOnly);
+  document.getElementById("typBtn").classList.toggle("on", S.typical);
+  document.getElementById("typBadge").style.display = S.typical ? "inline-block" : "none";
+}
+
+function wire() {
+  document.getElementById("playBtn").addEventListener("click", function () {
+    S.playing = !S.playing;
+    updateButtons();
+  });
+  document.getElementById("speedBtn").addEventListener("click", function () {
+    S.speedIndex = (S.speedIndex + 1) % SETTINGS.SPEEDS.length;
+    updateButtons();
+  });
+  document.getElementById("windBtn").addEventListener("click", function () {
+    S.wind = !S.wind;
+    updateButtons();
+  });
+  document.getElementById("radarBtn").addEventListener("click", function () {
+    S.radarsOnly = !S.radarsOnly;
+    updateButtons();
+  });
+  document.getElementById("typBtn").addEventListener("click", function () {
+    S.typical = !S.typical;
+    jumpTo(S.t);
+    updateButtons();
+  });
+  const slider = document.getElementById("slider");
+  slider.max = S.total;
+  slider.addEventListener("input", function () {
+    S.autoZoom = false;
+    jumpTo(Number(slider.value));
+  });
+  chartCanvas.addEventListener("click", function (e) {
+    const rect = chartCanvas.getBoundingClientRect();
+    const geo = chartGeometry(rect.width, rect.height);
+    S.autoZoom = false;
+    jumpTo(geo.t(e.clientX - rect.left));
+  });
+  document.getElementById("vDep").addEventListener("click", function () { S.autoZoom = false; goToView("dep", true); });
+  document.getElementById("vArr").addEventListener("click", function () { S.autoZoom = false; goToView("arr", true); });
+  document.getElementById("vAll").addEventListener("click", function () { S.autoZoom = false; goToView("all", false); });
+  document.getElementById("zIn").addEventListener("click", function () { S.autoZoom = false; zoomAt(S.W / 2, S.H / 2, SETTINGS.ZOOM_STEP); });
+  document.getElementById("zOut").addEventListener("click", function () { S.autoZoom = false; zoomAt(S.W / 2, S.H / 2, 1 / SETTINGS.ZOOM_STEP); });
+  mapCanvas.addEventListener("dblclick", function (e) {
+    const rect = mapCanvas.getBoundingClientRect();
+    S.autoZoom = false;
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top, SETTINGS.ZOOM_STEP);
+  });
+  mapCanvas.addEventListener("wheel", function (e) {
+    if (!e.ctrlKey) {
+      return;
+    }
+    e.preventDefault();
+    const rect = mapCanvas.getBoundingClientRect();
+    S.autoZoom = false;
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+  mapCanvas.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch" && S.view.s <= minScale() * 1.02 && S.pointers.size === 0) {
+      return;
+    }
+    mapCanvas.setPointerCapture(e.pointerId);
+    S.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    S.dragging = true;
+    S.autoZoom = false;
+    S.move = null;
+    mapCanvas.classList.add("dragging");
+  });
+  mapCanvas.addEventListener("pointermove", function (e) {
+    if (!S.pointers.has(e.pointerId)) {
+      return;
+    }
+    const before = Array.from(S.pointers.values());
+    S.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    const after = Array.from(S.pointers.values());
+    if (after.length === 1) {
+      const dx = after[0][0] - before[0][0];
+      const dy = after[0][1] - before[0][1];
+      setView({ cx: S.view.cx - dx / (KX * S.view.s), cy: S.view.cy + dy / S.view.s, s: S.view.s });
+      return;
+    }
+    const d0 = Math.hypot(before[0][0] - before[1][0], before[0][1] - before[1][1]);
+    const d1 = Math.hypot(after[0][0] - after[1][0], after[0][1] - after[1][1]);
+    const rect = mapCanvas.getBoundingClientRect();
+    const mx = (after[0][0] + after[1][0]) / 2 - rect.left;
+    const my = (after[0][1] + after[1][1]) / 2 - rect.top;
+    if (d0 > 0) {
+      zoomAt(mx, my, d1 / d0);
+    }
+  });
+  function endPointer(e) {
+    S.pointers.delete(e.pointerId);
+    if (S.pointers.size === 0) {
+      S.dragging = false;
+      mapCanvas.classList.remove("dragging");
+    }
+  }
+  mapCanvas.addEventListener("pointerup", endPointer);
+  mapCanvas.addEventListener("pointercancel", endPointer);
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && e.target === document.body) {
+      e.preventDefault();
+      S.playing = !S.playing;
+      updateButtons();
+    }
+  });
+  let timer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      setSize();
+      jumpTo(S.t);
+    }, 200);
+  });
+}
+
+loadAll().then(function (data) {
+  S.D = data;
+  S.total = (data.night.steps.length - 1) * 15;
+  S.sprite = glowSprite(SETTINGS.BIRD_LOW);
+  const q = new URLSearchParams(location.search);
+  const t0 = performance.now();
+  buildCells();
+  const t1 = performance.now();
+  for (let k = 0; k < data.night.steps.length; k++) {
+    field(k);
+  }
+  const t2 = performance.now();
+  console.log("neighbour lists " + Math.round(t1 - t0) + " ms, " + data.night.steps.length + " bird fields " + Math.round(t2 - t1) + " ms");
+  const startView = SETTINGS.VIEWS[q.get("view")] ? q.get("view") : "dep";
+  setSize();
+  setView(boxToView(SETTINGS.VIEWS[startView]));
+  buildStatic();
+  legend();
+  wire();
+  goToView(startView, false);
+  S.move = null;
+  setView(boxToView(SETTINGS.VIEWS[startView]));
+  buildStatic();
+  const startTime = q.get("t") || SETTINGS.START_TIME;
+  if (q.get("t") || q.get("view")) {
+    S.autoZoom = false;
+  }
+  if (q.get("paused") === "1") {
+    S.playing = false;
+  }
+  jumpTo(minutesOf(startTime));
+  updateButtons();
+  requestAnimationFrame(frame);
+}).catch(function (e) {
+  showError("The map could not be drawn: " + e.message);
+  console.error(e);
+});
+</script>
+</body>
+</html>
